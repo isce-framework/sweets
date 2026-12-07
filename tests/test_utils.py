@@ -17,14 +17,12 @@ from sweets.utils import get_cache_dir, get_overlapping_bounds, to_bbox, to_wkt
 @pytest.fixture
 def square_geojson() -> str:
     """Return a unit-square polygon at the origin as a GeoJSON string."""
-    return json.dumps(
-        {
-            "type": "Polygon",
-            "coordinates": [
-                [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]],
-            ],
-        }
-    )
+    return json.dumps({
+        "type": "Polygon",
+        "coordinates": [
+            [[0.0, 0.0], [1.0, 0.0], [1.0, 1.0], [0.0, 1.0], [0.0, 0.0]],
+        ],
+    })
 
 
 def test_to_wkt_and_back_round_trips(square_geojson: str) -> None:
