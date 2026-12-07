@@ -1,7 +1,7 @@
 from __future__ import annotations
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence, Tuple, Union
 
 import cartopy.crs as ccrs
 import cartopy.feature as cfeature
@@ -25,36 +25,34 @@ from ._types import Filename
 # Node order follows the interference sequence
 # dark -> violet -> blue -> cyan -> green -> yellow -> orange -> red -> dark
 # and loops back to dark so it is safe to wrap phase in [-pi, pi].
-_OIL_SLICK_NODES = np.array(
-    [
-        (0.02, 0.01, 0.06),  # near-black (origin / 2pi)
-        (0.22, 0.00, 0.48),  # deep violet
-        (0.02, 0.08, 0.82),  # royal blue
-        (0.00, 0.58, 0.88),  # cyan
-        (0.00, 0.72, 0.32),  # green
-        (0.72, 0.92, 0.00),  # yellow-green
-        (1.00, 0.82, 0.00),  # yellow
-        (1.00, 0.40, 0.00),  # orange
-        (0.88, 0.02, 0.18),  # red
-        (0.52, 0.00, 0.38),  # dark magenta
-        (0.02, 0.01, 0.06),  # back to near-black
-    ]
-)
+_OIL_SLICK_NODES = np.array([
+    (0.02, 0.01, 0.06),  # near-black (origin / 2pi)
+    (0.22, 0.00, 0.48),  # deep violet
+    (0.02, 0.08, 0.82),  # royal blue
+    (0.00, 0.58, 0.88),  # cyan
+    (0.00, 0.72, 0.32),  # green
+    (0.72, 0.92, 0.00),  # yellow-green
+    (1.00, 0.82, 0.00),  # yellow
+    (1.00, 0.40, 0.00),  # orange
+    (0.88, 0.02, 0.18),  # red
+    (0.52, 0.00, 0.38),  # dark magenta
+    (0.02, 0.01, 0.06),  # back to near-black
+])
 OIL_SLICK_CMAP = LinearSegmentedColormap.from_list("oil_slick", _OIL_SLICK_NODES, N=512)
 if "oil_slick" not in mpl.colormaps:
     mpl.colormaps.register(OIL_SLICK_CMAP, name="oil_slick")
 
 
 def plot_ifg(
-    img: Optional[ArrayLike] = None,
-    filename: Optional[Filename] = None,
+    img: ArrayLike | None = None,
+    filename: Filename | None = None,
     phase_cmap: str = "oil_slick",
-    ax: Optional[plt.Axes] = None,
+    ax: plt.Axes | None = None,
     add_colorbar: bool = True,
     title: str = "",
-    figsize: Optional[tuple[float, float]] = None,
+    figsize: tuple[float, float] | None = None,
     plot_cor: bool = False,
-    subsample_factor: Union[int, tuple[int, int]] = 1,
+    subsample_factor: int | tuple[int, int] = 1,
     **kwargs,
 ):
     """Plot an interferogram.
@@ -141,21 +139,21 @@ def _plot_cc(
 
 
 def browse_ifgs(
-    sweets_path: Optional[Filename] = None,
-    file_list: Optional[Sequence[Filename]] = None,
-    cor_list: Optional[Sequence[Filename]] = None,
-    unw_list: Optional[Sequence[Filename]] = None,
-    conncomp_list: Optional[Sequence[Filename]] = None,
-    amp_image: Optional[ArrayLike] = None,
+    sweets_path: Filename | None = None,
+    file_list: Sequence[Filename] | None = None,
+    cor_list: Sequence[Filename] | None = None,
+    unw_list: Sequence[Filename] | None = None,
+    conncomp_list: Sequence[Filename] | None = None,
+    amp_image: ArrayLike | None = None,
     figsize: tuple[int, int] = (7, 4),
     vm_unw: float = 10,
     vm_cor: float = 1,
     unw_suffix: str = ".unw.tif",
     layout="box",
-    axes: Optional[plt.Axes] = None,
-    ref_unw: Optional[tuple[float, float]] = None,
-    overview: Optional[int] = None,
-    subsample_factor: Union[int, tuple[int, int]] = 1,
+    axes: plt.Axes | None = None,
+    ref_unw: tuple[float, float] | None = None,
+    overview: int | None = None,
+    subsample_factor: int | tuple[int, int] = 1,
 ):
     """Browse interferograms in a sweets directory.
 
@@ -366,13 +364,13 @@ def browse_arrays(
 
 
 def plot_area_of_interest(
-    state: Optional[str] = None,
-    bbox: Optional[Tuple[float, float, float, float]] = None,
-    area_coordinates: Optional[Sequence[Tuple[float, float]]] = None,
+    state: str | None = None,
+    bbox: tuple[float, float, float, float] | None = None,
+    area_coordinates: Sequence[tuple[float, float]] | None = None,
     buffer: float = 0.0,
-    grid_step: Optional[float] = 1.0,
+    grid_step: float | None = 1.0,
     ax=None,
-) -> Tuple:
+) -> tuple:
     """Make a basic map to highlight an area of interest.
 
     Parameters
