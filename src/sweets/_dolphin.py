@@ -21,11 +21,10 @@ from __future__ import annotations
 
 from math import cos, floor, log2, radians
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, Optional
-
-from pydantic import BaseModel, Field
+from typing import TYPE_CHECKING, Literal
 
 from loguru import logger
+from pydantic import BaseModel, Field
 
 from ._log import log_runtime
 
@@ -149,11 +148,11 @@ def build_displacement_config(
     cslc_files: list[Path],
     work_directory: Path,
     *,
-    options: Optional[DolphinOptions] = None,
-    mask_file: Optional[Path] = None,
-    bounds: Optional[tuple[float, float, float, float]] = None,
+    options: DolphinOptions | None = None,
+    mask_file: Path | None = None,
+    bounds: tuple[float, float, float, float] | None = None,
     subdataset: str = "/data/VV",
-    wavelength: Optional[float] = None,
+    wavelength: float | None = None,
 ):
     """Build a :class:`DisplacementWorkflow` config from sweets options.
 
@@ -224,40 +223,38 @@ def build_displacement_config(
 
     # Use model_validate so the nested dolphin sub-models accept dicts
     # rather than requiring us to import each one explicitly here.
-    cfg = DisplacementWorkflow.model_validate(
-        {
-            "cslc_file_list": [Path(p).resolve() for p in cslc_files],
-            "work_directory": work_directory,
-            "mask_file": mask_file,
-            "input_options": input_options,
-            "worker_settings": {
-                "gpu_enabled": options.gpu_enabled,
-                "threads_per_worker": 2,
-                "n_parallel_bursts": options.n_parallel_bursts,
-                "block_shape": list(options.block_shape),
+    cfg = DisplacementWorkflow.model_validate({
+        "cslc_file_list": [Path(p).resolve() for p in cslc_files],
+        "work_directory": work_directory,
+        "mask_file": mask_file,
+        "input_options": input_options,
+        "worker_settings": {
+            "gpu_enabled": options.gpu_enabled,
+            "threads_per_worker": 2,
+            "n_parallel_bursts": options.n_parallel_bursts,
+            "block_shape": list(options.block_shape),
+        },
+        "phase_linking": {
+            "ministack_size": options.ministack_size,
+            "half_window": {
+                "y": options.half_window[0],
+                "x": options.half_window[1],
             },
-            "phase_linking": {
-                "ministack_size": options.ministack_size,
-                "half_window": {
-                    "y": options.half_window[0],
-                    "x": options.half_window[1],
-                },
-                "use_evd": options.use_evd,
-                "output_reference_idx": 0,
-                "max_num_compressed": 5,
-            },
-            "interferogram_network": {
-                "max_bandwidth": options.max_bandwidth,
-            },
-            "unwrap_options": unwrap_options,
-            "timeseries_options": {
-                "run_inversion": options.run_timeseries,
-                "run_velocity": options.run_timeseries,
-                "apply_mask_to_timeseries": True,  # more commonly requested
-            },
-            "output_options": output_options,
-        }
-    )
+            "use_evd": options.use_evd,
+            "output_reference_idx": 0,
+            "max_num_compressed": 5,
+        },
+        "interferogram_network": {
+            "max_bandwidth": options.max_bandwidth,
+        },
+        "unwrap_options": unwrap_options,
+        "timeseries_options": {
+            "run_inversion": options.run_timeseries,
+            "run_velocity": options.run_timeseries,
+            "apply_mask_to_timeseries": True,  # more commonly requested
+        },
+        "output_options": output_options,
+    })
     return cfg
 
 
@@ -266,13 +263,13 @@ def run_displacement(
     cslc_files: list[Path],
     work_directory: Path,
     *,
-    options: Optional[DolphinOptions] = None,
-    mask_file: Optional[Path] = None,
-    bounds: Optional[tuple[float, float, float, float]] = None,
-    config_yaml: Optional[Path] = None,
+    options: DolphinOptions | None = None,
+    mask_file: Path | None = None,
+    bounds: tuple[float, float, float, float] | None = None,
+    config_yaml: Path | None = None,
     subdataset: str = "/data/VV",
-    wavelength: Optional[float] = None,
-) -> "OutputPaths":
+    wavelength: float | None = None,
+) -> OutputPaths:
     """Build the dolphin config and run the displacement workflow.
 
     Parameters

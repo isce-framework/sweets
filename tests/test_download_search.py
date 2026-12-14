@@ -23,15 +23,13 @@ def test_opera_cslc_search_resolves_burst_ids(tmp_path: Path) -> None:
     Uses the same LA AOI + track 71 as `docs/example_opera_cslc.ipynb`,
     trimmed to a 5-day window so the cassette stays small.
     """
-    search = OperaCslcSearch.model_validate(
-        {
-            "bbox": (-118.3957, 33.7284, -118.3459, 33.772),
-            "start": "2025-12-01",
-            "end": "2025-12-06",
-            "track": 71,
-            "out_dir": tmp_path,
-        }
-    )
+    search = OperaCslcSearch.model_validate({
+        "bbox": (-118.3957, 33.7284, -118.3459, 33.772),
+        "start": "2025-12-01",
+        "end": "2025-12-06",
+        "track": 71,
+        "out_dir": tmp_path,
+    })
     burst_ids = search._resolve_burst_ids()
     assert burst_ids, "ASF returned no OPERA bursts for this AOI/track/dates"
     # OPERA burst IDs look like "t071_151200_iw2": track-prefixed, _iw<n> suffix.
