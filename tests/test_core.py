@@ -114,25 +114,21 @@ class TestWorkflow:
 
     def test_opera_cslc_kind(self, bbox, search_kwargs):
         """`kind: opera-cslc` should produce an OperaCslcSearch source."""
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {"kind": "opera-cslc", **search_kwargs},
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {"kind": "opera-cslc", **search_kwargs},
+        })
         assert isinstance(w.search, OperaCslcSearch)
         assert w.search.kind == "opera-cslc"
         # bbox cross-fill still works
         assert w.search.bbox == bbox
 
     def test_opera_cslc_yaml_roundtrip(self, tmp_path, bbox, search_kwargs):
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {"kind": "opera-cslc", **search_kwargs},
-                "tropo": {"enabled": True},
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {"kind": "opera-cslc", **search_kwargs},
+            "tropo": {"enabled": True},
+        })
         out = tmp_path / "config.yaml"
         w.to_yaml(out, with_comments=True)
         w2 = Workflow.from_yaml(out)
@@ -141,18 +137,16 @@ class TestWorkflow:
 
     def test_nisar_gslc_kind(self, bbox):
         """`kind: nisar-gslc` should produce a NisarGslcSearch source."""
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {
-                    "kind": "nisar-gslc",
-                    "start": "2024-06-01",
-                    "end": "2024-08-10",
-                    "frequency": "A",
-                    "polarizations": ["HH"],
-                },
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {
+                "kind": "nisar-gslc",
+                "start": "2024-06-01",
+                "end": "2024-08-10",
+                "frequency": "A",
+                "polarizations": ["HH"],
+            },
+        })
         assert isinstance(w.search, NisarGslcSearch)
         assert w.search.kind == "nisar-gslc"
         assert w.search.frequency == "A"
@@ -169,20 +163,18 @@ class TestWorkflow:
     def test_nisar_gslc_yaml_roundtrip(self, tmp_path, bbox):
         # `track`/`frame` are the user-facing names; the opera-utils field
         # aliases (`relative_orbit_number` / `track_frame_number`) also work.
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {
-                    "kind": "nisar-gslc",
-                    "start": "2024-06-01",
-                    "end": "2024-08-10",
-                    "track": 13,
-                    "frame": 71,
-                    "frequency": "A",
-                    "polarizations": ["HH"],
-                },
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {
+                "kind": "nisar-gslc",
+                "start": "2024-06-01",
+                "end": "2024-08-10",
+                "track": 13,
+                "frame": 71,
+                "frequency": "A",
+                "polarizations": ["HH"],
+            },
+        })
         out = tmp_path / "config.yaml"
         w.to_yaml(out, with_comments=True)
         w2 = Workflow.from_yaml(out)
@@ -193,18 +185,16 @@ class TestWorkflow:
 
     def test_nisar_gslc_alias_field_names(self, bbox):
         """opera-utils' canonical names should still validate via aliases."""
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {
-                    "kind": "nisar-gslc",
-                    "start": "2024-06-01",
-                    "end": "2024-08-10",
-                    "relative_orbit_number": 13,
-                    "track_frame_number": 71,
-                },
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {
+                "kind": "nisar-gslc",
+                "start": "2024-06-01",
+                "end": "2024-08-10",
+                "relative_orbit_number": 13,
+                "track_frame_number": 71,
+            },
+        })
         assert isinstance(w.search, NisarGslcSearch)
         assert w.search.track == 13
         assert w.search.frame == 71
@@ -250,12 +240,10 @@ class TestWorkflowLocal:
     """Workflow integration for the LocalSafeSearch source."""
 
     def test_local_kind_via_workflow(self, tmp_path, bbox):
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {"kind": "local", "out_dir": str(tmp_path)},
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {"kind": "local", "out_dir": str(tmp_path)},
+        })
         assert isinstance(w.search, LocalSafeSearch)
         assert w.search.kind == "local"
         assert w.search.bbox == bbox
@@ -263,12 +251,10 @@ class TestWorkflowLocal:
     def test_local_yaml_roundtrip(self, tmp_path, bbox):
         data_dir = tmp_path / "safes"
         data_dir.mkdir()
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {"kind": "local", "out_dir": str(data_dir)},
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {"kind": "local", "out_dir": str(data_dir)},
+        })
         out = tmp_path / "config.yaml"
         w.to_yaml(out, with_comments=True)
         w2 = Workflow.from_yaml(out)
@@ -278,12 +264,10 @@ class TestWorkflowLocal:
 
     def test_local_uses_compass_dem_buffer(self, tmp_path, bbox):
         """LocalSafeSearch should get the wide COMPASS DEM buffer (not the 0.25 deg default)."""
-        w = Workflow.model_validate(
-            {
-                "bbox": bbox,
-                "search": {"kind": "local", "out_dir": str(tmp_path)},
-            }
-        )
+        w = Workflow.model_validate({
+            "bbox": bbox,
+            "search": {"kind": "local", "out_dir": str(tmp_path)},
+        })
         # 1.0 deg buffer — full IW frame fits.
         assert w._dem_bbox == (
             bbox[0] - 1.0,

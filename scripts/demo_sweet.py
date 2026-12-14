@@ -16,17 +16,15 @@ from rich import print
 from sweets.core import Workflow
 
 if __name__ == "__main__":
-    w = Workflow.model_validate(
-        {
-            "bbox": (-102.96, 31.22, -101.91, 31.56),
-            "search": {
-                "start": "2021-06-05",
-                "end": "2021-08-10",
-                "track": 78,
-                "out_dir": "data",
-            },
-            "n_workers": 2,
-            "threads_per_worker": 8,
-        }
-    )
+    w = Workflow.model_validate({
+        "bbox": (-102.96, 31.22, -101.91, 31.56),
+        "search": {
+            "start": "2021-06-05",
+            "end": "2021-08-10",
+            "track": 78,
+            "out_dir": "data",
+        },
+        "n_workers": 2,
+        "threads_per_worker": 8,
+    })
     print(w.run())
